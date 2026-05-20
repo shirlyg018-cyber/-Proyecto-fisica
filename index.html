@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════╗
+  ║        CALCULADORA DE ONDAS ELECTROMAGNÉTICAS               ║
+  ║        Archivo: index.html                                  ║
+  ║        Descripción: Estructura HTML de la aplicación        ║
+  ║        Archivos relacionados: style.css  |  script.js       ║
+  ╚══════════════════════════════════════════════════════════════╝
+
+  ¿Qué hace este archivo?
+  Define la ESTRUCTURA (esqueleto) de la página web.
+  No tiene lógica ni estilos propios; los delega a:
+    → style.css  (apariencia visual)
+    → script.js  (lógica y cálculos)
+-->
+
+<!-- lang="es" le indica al navegador que el idioma es español -->
+<html lang="es">
+
+<!-- ═══════════════════════════════════════════════════════════
+     HEAD — Información que el navegador necesita pero el
+     usuario NO ve directamente en la pantalla.
+     ═══════════════════════════════════════════════════════════ -->
+<head>
+
+  <!-- charset="UTF-8": acepta tildes, ñ y símbolos griegos (λ, ω…) -->
+  <meta charset="UTF-8" />
+
+  <!-- viewport: hace que la página se adapte bien a pantallas de móvil -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Título que aparece en la pestaña del navegador -->
+  <title>Calculadora de Ondas Electromagnéticas</title>
+
+  <!-- ── FUENTES TIPOGRÁFICAS (Google Fonts) ─────────────────
+       Se cargan desde internet. Dos familias tipográficas:
+         • Syne       → fuente moderna para títulos y botones
+         • Space Mono → fuente monoespaciada para datos técnicos
+       "preconnect" abre la conexión al servidor antes de
+       descargar los archivos, acelerando la carga. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- ── LIBRERÍA DE GRÁFICAS: Chart.js ─────────────────────
+       Se carga desde un CDN (servidor externo gratuito).
+       Proporciona el objeto global "Chart" que usamos
+       en script.js para dibujar la onda senoidal.
+       Versión 4.4.0 en formato UMD (compatible con navegadores). -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- ── HOJA DE ESTILOS PROPIA ─────────────────────────────
+       style.css controla todos los aspectos visuales:
+       colores, fuentes, tamaños, animaciones y layout. -->
+  <link rel="stylesheet" href="style.css" />
+
+</head>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BODY — Todo lo que el usuario ve e interactúa.
+     Estructura general:
+       1. Fondo decorativo (dos capas CSS)
+       2. <header>  → título de la aplicación
+       3. <main>    → tres paneles funcionales
+       4. <footer>  → pie de página
+     ═══════════════════════════════════════════════════════════ -->
+<body>
+
+  <!-- ══════════════════════════════════════════════════════
+       1. FONDO ANIMADO (decorativo, sin contenido)
+       Estos dos <div> están vacíos. Su efecto visual viene
+       exclusivamente del CSS (position:fixed, gradientes,
+       animaciones). Están detrás de todo el contenido.
+       ══════════════════════════════════════════════════════ -->
+
+  <!-- Capa de cuadrícula: líneas azules tenues (papel milimetrado) -->
+  <div class="bg-grid"></div>
+
+  <!-- Capa de resplandor: luces radiales que pulsan suavemente -->
+  <div class="bg-glow"></div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       2. ENCABEZADO
+       Zona superior con identificación de la aplicación.
+       ══════════════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+
+      <!-- Pastilla de etiqueta (badge) sobre el título principal -->
+      <div class="header-badge">EM WAVES</div>
+
+      <!-- h1: el título más importante de la página.
+           El <span> interior recibe un degradado de color desde CSS. -->
+      <h1 class="site-title">
+        Calculadora de<br />
+        <span class="title-accent">Ondas Electromagnéticas</span>
+      </h1>
+
+      <!-- Subtítulo con la constante física central de la aplicación.
+           <sup> pone el exponente 8 en superíndice: 10⁸ -->
+      <p class="site-subtitle">
+        Velocidad de la luz &nbsp;·&nbsp; c = 3 × 10<sup>8</sup> m/s
+      </p>
+
+    </div>
+  </header>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       3. CONTENIDO PRINCIPAL
+       Grilla CSS de 2 columnas (desktop) / 1 columna (móvil):
+         ┌──────────────┬───────────────┐
+         │  Panel       │   Panel       │  ← Fila 1
+         │  Entrada     │   Resultados  │
+         ├──────────────┴───────────────┤
+         │       Panel Gráfica          │  ← Fila 2 (ancho completo)
+         └──────────────────────────────┘
+       ══════════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+
+    <!-- ────────────────────────────────────────────────────
+         PANEL 1 — PARÁMETROS DE ENTRADA
+         El usuario escribe aquí la frecuencia y la amplitud.
+         aria-label mejora accesibilidad para lectores de pantalla.
+         ──────────────────────────────────────────────────── -->
+    <section class="panel input-panel" aria-label="Parámetros de entrada">
+      <h2 class="panel-title">Parámetros de entrada</h2>
+
+      <!-- ── Campo: FRECUENCIA ────────────────────────────
+           Atributos importantes del <input>:
+             type="number"  → solo acepta valores numéricos
+             id="frequency" → el JS lo lee con getElementById()
+             min="1"        → rechaza frecuencias de 0 o negativas
+             step="any"     → permite decimales y notación científica
+             aria-describedby → vincula el input con su texto de ayuda -->
+      <div class="field-group">
+        <label class="field-label" for="frequency">
+          Frecuencia
+          <!-- Badge que muestra la unidad de medida (Hertz) -->
+          <span class="field-unit">Hz</span>
+        </label>
+
+        <!-- input-wrapper: posiciona el ícono flotante "ƒ"
+             dentro del campo usando CSS position:absolute -->
+        <div class="input-wrapper">
+          <input
+            type="number"
+            id="frequency"
+            class="field-input"
+            placeholder="ej. 2450000000"
+            min="1"
+            step="any"
+            aria-describedby="freq-hint"
+          />
+          <!-- Símbolo decorativo del lado derecho del campo -->
+          <span class="input-icon">ƒ</span>
+        </div>
+
+        <!-- Texto de ayuda visible bajo el campo -->
+        <p class="field-hint" id="freq-hint">Ingresa la frecuencia en Hertz (Hz)</p>
+      </div>
+
+      <!-- ── Campo: AMPLITUD ──────────────────────────────
+           min="0.1" evita amplitud cero (onda invisible).
+           u.a. = unidades arbitrarias (sin unidad física fija). -->
+      <div class="field-group">
+        <label class="field-label" for="amplitude">
+          Amplitud
+          <span class="field-unit">u.a.</span>
+        </label>
+
+        <div class="input-wrapper">
+          <input
+            type="number"
+            id="amplitude"
+            class="field-input"
+            placeholder="ej. 1"
+            min="0.1"
+            step="any"
+            aria-describedby="amp-hint"
+          />
+          <!-- Símbolo "A" de Amplitud -->
+          <span class="input-icon">A</span>
+        </div>
+
+        <p class="field-hint" id="amp-hint">Amplitud en unidades arbitrarias</p>
+      </div>
+
+      <!-- ── Botón CALCULAR ──────────────────────────────
+           onclick="calcular()" llama a la función principal
+           en script.js. El <span class="btn-arrow"> se anima
+           solo con CSS al hacer hover sobre el botón. -->
+      <button id="calcBtn" class="btn-calc" onclick="calcular()">
+        <span class="btn-label">Calcular</span>
+        <span class="btn-arrow">→</span>
+      </button>
+
+      <!-- ── Botones PRESET ──────────────────────────────
+           Cargan frecuencias reales con un clic.
+           applyPreset(Hz) está definida en script.js.
+           La notación "100e6" = 100 × 10⁶ = 100 000 000 Hz. -->
+      <div class="presets">
+        <p class="presets-label">Frecuencias de ejemplo:</p>
+
+        <div class="presets-grid">
+          <!-- Radio FM: banda 88–108 MHz, usamos 100 MHz como ejemplo -->
+          <button class="preset-chip" onclick="applyPreset(100e6)">
+            Radio FM<br /><small>100 MHz</small>
+          </button>
+
+          <!-- Microondas: 2.45 GHz es la frecuencia del horno microondas -->
+          <button class="preset-chip" onclick="applyPreset(2.45e9)">
+            Microondas<br /><small>2.45 GHz</small>
+          </button>
+
+          <!-- Infrarrojo: 300 THz = límite inferior del IR cercano -->
+          <button class="preset-chip" onclick="applyPreset(3e14)">
+            Infrarrojo<br /><small>300 THz</small>
+          </button>
+
+          <!-- Luz verde: 550 THz ≈ donde el ojo humano es más sensible -->
+          <button class="preset-chip" onclick="applyPreset(5.5e14)">
+            Luz Visible<br /><small>550 THz</small>
+          </button>
+
+          <!-- UV: 10 PHz = 10 × 10¹⁵ Hz → zona ultravioleta media -->
+          <button class="preset-chip" onclick="applyPreset(1e16)">
+            UV<br /><small>10 PHz</small>
+          </button>
+
+          <!-- Rayos X: 3 EHz = 3 × 10¹⁸ Hz → diagnóstico médico -->
+          <button class="preset-chip" onclick="applyPreset(3e18)">
+            Rayos X<br /><small>3 EHz</small>
+          </button>
+        </div>
+      </div>
+
+    </section><!-- /Panel entrada -->
+
+
+    <!-- ────────────────────────────────────────────────────
+         PANEL 2 — RESULTADOS
+         Muestra los 4 valores calculados en tarjetas y
+         clasifica el tipo de onda electromagnética.
+         ──────────────────────────────────────────────────── -->
+    <section class="panel results-panel" aria-label="Resultados calculados">
+      <h2 class="panel-title">Resultados</h2>
+
+      <!-- Grilla de 4 tarjetas (2 × 2) -->
+      <div class="cards-grid">
+
+        <!-- Tarjeta 1: LONGITUD DE ONDA (λ)
+             id="out-lambda" es donde el JS escribe el resultado.
+             Inicia con "—" (guión largo) hasta que se calcule. -->
+        <div class="result-card" id="card-lambda">
+          <div class="card-icon">λ</div>
+          <div class="card-body">
+            <p class="card-name">Longitud de onda</p>
+            <p class="card-value" id="out-lambda">—</p>
+            <p class="card-formula">λ = c / f</p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: PERÍODO (T)
+             Tiempo que tarda la onda en completar un ciclo. -->
+        <div class="result-card" id="card-period">
+          <div class="card-icon">T</div>
+          <div class="card-body">
+            <p class="card-name">Período</p>
+            <p class="card-value" id="out-period">—</p>
+            <p class="card-formula">T = 1 / f</p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: FRECUENCIA ANGULAR (ω)
+             Velocidad de oscilación medida en radianes/segundo. -->
+        <div class="result-card" id="card-omega">
+          <div class="card-icon">ω</div>
+          <div class="card-body">
+            <p class="card-name">Frec. angular</p>
+            <p class="card-value" id="out-omega">—</p>
+            <p class="card-formula">ω = 2π · f</p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: NÚMERO DE ONDA (k)
+             Cuántos ciclos completos caben en un metro (rad/m). -->
+        <div class="result-card" id="card-k">
+          <div class="card-icon">k</div>
+          <div class="card-body">
+            <p class="card-name">Número de onda</p>
+            <p class="card-value" id="out-k">—</p>
+            <p class="card-formula">k = 2π / λ</p>
+          </div>
+        </div>
+
+      </div><!-- /cards-grid -->
+
+
+      <!-- ── BANNER DE CLASIFICACIÓN ───────────────────────
+           Dos zonas:
+           A) Barra visual del espectro (7 segmentos de color)
+           B) Texto con nombre del tipo de onda y sus efectos
+           El JS activa la clase "active" en el segmento correcto. -->
+      <div class="type-banner" id="type-banner">
+
+        <!-- A) Barra del espectro electromagnético
+             7 <span>, cada uno con el color de su región.
+             El CSS los muestra semitransparentes (opacity:0.3).
+             El JS añade clase "active" al que corresponde
+             para que se ilumine y expanda visualmente. -->
+        <div class="type-spectrum" id="type-spectrum">
+          <span class="spectrum-bar radio">Radio</span>
+          <span class="spectrum-bar micro">Micro</span>
+          <span class="spectrum-bar ir">IR</span>
+          <span class="spectrum-bar vis">Visible</span>
+          <span class="spectrum-bar uv">UV</span>
+          <span class="spectrum-bar xray">Rayos X</span>
+          <span class="spectrum-bar gamma">Gamma</span>
+        </div>
+
+        <!-- B) Información textual del tipo de onda detectado.
+             El JS sobreescribe estos textos con la info correspondiente. -->
+        <div class="type-info">
+          <p class="type-name"   id="type-name">Ingresa una frecuencia</p>
+          <p class="type-effect" id="type-effect">
+            El tipo de onda y sus efectos aparecerán aquí.
+          </p>
+        </div>
+
+      </div><!-- /type-banner -->
+
+    </section><!-- /Panel resultados -->
+
+
+    <!-- ────────────────────────────────────────────────────
+         PANEL 3 — GRÁFICA DE ONDA SENOIDAL
+         Ancho completo (ocupa las 2 columnas de la grilla).
+         El <canvas> es el lienzo donde Chart.js pinta la onda.
+         El placeholder desaparece tras el primer cálculo.
+         ──────────────────────────────────────────────────── -->
+    <section class="panel graph-panel" aria-label="Gráfica de onda senoidal">
+      <h2 class="panel-title">Gráfica de Onda Senoidal</h2>
+
+      <!-- Ecuación de la onda que se grafica -->
+      <p class="graph-subtitle">y(x) = A · sin(kx)</p>
+
+      <!-- Contenedor de dimensiones fijas para que Chart.js las respete -->
+      <div class="chart-container">
+
+        <!-- El <canvas> es el elemento donde Chart.js dibuja.
+             Inicia oculto (display:none en CSS).
+             El JS lo muestra tras el primer cálculo exitoso. -->
+        <canvas id="waveChart" aria-label="Onda senoidal"></canvas>
+
+        <!-- Mensaje instructivo visible mientras no hay datos.
+             El JS oculta este div cuando dibuja la gráfica. -->
+        <div class="chart-placeholder" id="chart-placeholder">
+          <p>Ingresa los parámetros y presiona <strong>Calcular</strong></p>
+        </div>
+
+      </div><!-- /chart-container -->
+
+    </section><!-- /Panel gráfica -->
+
+
+  </main><!-- /main-content -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       4. PIE DE PÁGINA
+       Información complementaria al fondo de la pantalla.
+       Usa el valor exacto de c = 299 792 458 m/s.
+       ══════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <p>Calculadora de Ondas Electromagnéticas &nbsp;·&nbsp; c = 299 792 458 m/s</p>
+  </footer>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       SCRIPT PRINCIPAL — cargado AL FINAL del body
+       Razón: así todos los elementos HTML ya existen en el
+       DOM cuando el JS intenta acceder a ellos con
+       getElementById(). Si se cargara en el <head>,
+       esos elementos aún no existirían y el código fallaría.
+       ══════════════════════════════════════════════════════ -->
+  <script src="script.js"></script>
+
+</body>
+</html>

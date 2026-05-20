@@ -1,0 +1,774 @@
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  style.css — Calculadora de Ondas Electromagnéticas         ║
+   ║  Descripción: Estilos visuales de toda la aplicación        ║
+   ║  Estética: Laboratorio científico oscuro, acentos eléctricos║
+   ╚══════════════════════════════════════════════════════════════╝
+
+   ESTRUCTURA DEL ARCHIVO:
+     1. Variables globales (:root)
+     2. Reset y estilos base (body, html)
+     3. Fondo animado (.bg-grid, .bg-glow)
+     4. Encabezado (.site-header)
+     5. Layout principal (.main-content)
+     6. Paneles genéricos (.panel)
+     7. Campos de entrada (.field-*)
+     8. Botón calcular (.btn-calc)
+     9. Presets de frecuencia (.presets)
+    10. Tarjetas de resultados (.result-card)
+    11. Banner de clasificación (.type-banner, .spectrum-bar)
+    12. Gráfica (.chart-container)
+    13. Footer (.site-footer)
+    14. Animaciones (@keyframes)
+    15. Diseño responsive (@media queries)
+*/
+
+
+/* ════════════════════════════════════════════════════════════
+   1. VARIABLES GLOBALES (:root)
+   ════════════════════════════════════════════════════════════
+   :root selecciona el elemento raíz del documento (= <html>).
+   Las variables CSS (--nombre) se pueden usar en todo el
+   archivo con var(--nombre), facilitando cambios globales
+   de color o tamaño desde un solo lugar.
+*/
+:root {
+  /* ── Colores de fondo y superficies ──────────────────────
+     Tres tonos muy oscuros (casi negro-azulado) que crean
+     profundidad: fondo → panel → elemento interno. */
+  --bg:           #080c14;   /* fondo de la página */
+  --surface:      #0d1220;   /* fondo de cada panel */
+  --surface2:     #111827;   /* fondo de tarjetas e inputs */
+
+  /* ── Bordes ──────────────────────────────────────────────
+     Los bordes usan el color accent con baja opacidad.
+     --border-glow se activa en hover para dar brillo. */
+  --border:       rgba(99, 179, 237, 0.12);  /* borde normal (casi invisible) */
+  --border-glow:  rgba(99, 179, 237, 0.35);  /* borde al pasar el cursor */
+
+  /* ── Colores de acento ───────────────────────────────────
+     Tres colores "eléctricos" para resaltar elementos clave. */
+  --accent:       #38bdf8;   /* azul eléctrico → color principal de la UI */
+  --accent2:      #818cf8;   /* índigo suave   → gradientes y botones */
+  --accent3:      #34d399;   /* verde cuántico → disponible para uso futuro */
+  --warn:         #fb923c;   /* naranja        → errores y advertencias */
+
+  /* ── Colores de texto ────────────────────────────────────
+     Tres niveles de opacidad: texto principal → secundario → casi invisible. */
+  --text:         #e2e8f0;   /* texto principal (blanco grisáceo) */
+  --text-muted:   #64748b;   /* texto secundario (gris medio) */
+  --text-dim:     #334155;   /* texto decorativo (gris oscuro) */
+
+  /* ── Colores del espectro electromagnético ───────────────
+     Cada variable representa el color visual de esa región.
+     La luz visible usa un gradiente multicolor. */
+  --radio-c:   #6366f1;   /* violeta → ondas de radio */
+  --micro-c:   #8b5cf6;   /* morado  → microondas */
+  --ir-c:      #ef4444;   /* rojo    → infrarrojo */
+  --vis-c:     linear-gradient(90deg,#ef4444,#f97316,#eab308,#22c55e,#3b82f6,#6366f1,#a855f7);
+  --uv-c:      #a855f7;   /* violeta → ultravioleta */
+  --xray-c:    #06b6d4;   /* cian    → rayos X */
+  --gamma-c:   #10b981;   /* verde   → rayos gamma */
+
+  /* ── Tipografías ─────────────────────────────────────────
+     Las mismas fuentes cargadas en el <head> de index.html. */
+  --font-display: 'Syne', sans-serif;       /* para títulos y botones */
+  --font-mono:    'Space Mono', monospace;  /* para datos y fórmulas */
+
+  /* ── Geometría ───────────────────────────────────────────
+     Radios de borde reutilizables para coherencia visual. */
+  --radius:    12px;   /* radio normal (tarjetas, inputs) */
+  --radius-lg: 20px;   /* radio grande (paneles principales) */
+  --shadow:    0 4px 32px rgba(0,0,0,0.5);  /* sombra estándar */
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   2. RESET Y ESTILOS BASE
+   ════════════════════════════════════════════════════════════
+   El "reset" elimina márgenes y rellenos que los navegadores
+   aplican por defecto, para garantizar un aspecto consistente
+   en Chrome, Firefox, Safari, Edge, etc.
+*/
+
+/* box-sizing: border-box → el padding y border se incluyen
+   dentro del ancho/alto declarado (evita desbordamientos). */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* scroll-behavior: smooth → los anclas (#id) se desplazan
+   suavemente en lugar de saltar instantáneamente. */
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-display);   /* fuente por defecto */
+  background: var(--bg);              /* fondo oscuro */
+  color: var(--text);                 /* texto claro */
+  min-height: 100vh;                  /* ocupa al menos toda la pantalla */
+  overflow-x: hidden;                 /* evita scroll horizontal indeseado */
+  line-height: 1.6;                   /* espaciado entre líneas cómodo */
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   3. FONDO ANIMADO (dos capas decorativas)
+   ════════════════════════════════════════════════════════════
+*/
+
+/* .bg-grid — Cuadrícula de líneas azules muy tenues
+   Simula el papel milimetrado de un laboratorio.
+   position:fixed → siempre cubre toda la pantalla,
+   incluso al hacer scroll.
+   z-index:0 → debajo de todo el contenido.
+   pointer-events:none → no intercepta clics del usuario. */
+.bg-grid {
+  position: fixed;
+  inset: 0;             /* equivale a top:0; right:0; bottom:0; left:0 */
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),   /* líneas horizontales */
+    linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px); /* líneas verticales */
+  background-size: 48px 48px;   /* tamaño de cada celda de la cuadrícula */
+  pointer-events: none;
+}
+
+/* .bg-glow — Dos luces de neón difusas (gradientes radiales)
+   Una azul en la esquina superior-izquierda y otra índigo
+   en la esquina inferior-derecha.
+   Se anima con @keyframes glowShift (ver sección 14). */
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 20%, rgba(56,189,248,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 75%, rgba(129,140,248,0.07) 0%, transparent 70%);
+  pointer-events: none;
+  animation: glowShift 12s ease-in-out infinite alternate;
+  /* 12s = duración, infinite = loop, alternate = ida y vuelta */
+}
+
+/* Animación del resplandor: varía opacidad y escala levemente */
+@keyframes glowShift {
+  from { opacity: 0.7; transform: scale(1); }
+  to   { opacity: 1;   transform: scale(1.05); }
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   4. ENCABEZADO
+   ════════════════════════════════════════════════════════════
+*/
+
+/* Contenedor del header. z-index:2 garantiza que se vea
+   por encima del fondo animado (z-index:0). */
+.site-header {
+  position: relative;
+  z-index: 2;
+  padding: 3rem 2rem 2rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);  /* línea separadora */
+}
+
+/* Badge "EM WAVES": pastilla decorativa sobre el título.
+   border-radius:100px → esquinas completamente redondeadas. */
+.header-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;   /* espaciado amplio entre letras */
+  color: var(--accent);
+  background: rgba(56,189,248,0.08);
+  border: 1px solid rgba(56,189,248,0.2);
+  border-radius: 100px;
+  padding: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+/* Título principal: clamp() ajusta el tamaño automáticamente
+   entre 1.8rem (mínimo) y 3rem (máximo) según el ancho. */
+.site-title {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;  /* ligero apretado para títulos grandes */
+  color: var(--text);
+}
+
+/* Degradado de color aplicado al texto del span interior.
+   background-clip:text recorta el degradado a la forma
+   de las letras; -webkit-text-fill-color hace el texto
+   transparente para que se vea el degradado detrás. */
+.title-accent {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Subtítulo con la constante de la velocidad de la luz */
+.site-subtitle {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   5. LAYOUT PRINCIPAL (CSS Grid)
+   ════════════════════════════════════════════════════════════
+   display:grid crea una cuadrícula de 2 columnas iguales (1fr cada una)
+   y 2 filas de altura automática.
+   Los paneles se posicionan con grid-column y grid-row.
+*/
+.main-content {
+  position: relative;
+  z-index: 1;            /* encima del fondo animado */
+  max-width: 1100px;     /* ancho máximo de la página */
+  margin: 0 auto;        /* centrado horizontal */
+  padding: 2rem 1.5rem 4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* 2 columnas de igual ancho */
+  grid-template-rows: auto auto;   /* 2 filas de altura automática */
+  gap: 1.5rem;           /* espacio entre paneles */
+}
+
+/* El panel de entrada ocupa columna 1, fila 1 */
+.input-panel   { grid-column: 1; grid-row: 1; }
+
+/* El panel de resultados ocupa columna 2, fila 1 */
+.results-panel { grid-column: 2; grid-row: 1; }
+
+/* El panel de gráfica ocupa AMBAS columnas de la fila 2.
+   "1 / -1" significa "desde columna 1 hasta la última". */
+.graph-panel   { grid-column: 1 / -1; grid-row: 2; }
+
+
+/* ════════════════════════════════════════════════════════════
+   6. PANELES GENÉRICOS
+   ════════════════════════════════════════════════════════════
+   Estilo base compartido por los 3 paneles.
+   backdrop-filter:blur() aplica desenfoque al fondo detrás
+   del panel (efecto "cristal esmerilado").
+*/
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s;  /* transición suave al hacer hover */
+}
+
+/* Al pasar el cursor por un panel, el borde brilla más */
+.panel:hover { border-color: var(--border-glow); }
+
+/* Título de sección dentro de cada panel:
+   texto pequeño, en mayúsculas, con mucho espaciado entre letras
+   → estética de etiqueta técnica / label de laboratorio. */
+.panel-title {
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);  /* línea divisora bajo el título */
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   7. CAMPOS DE ENTRADA (inputs)
+   ════════════════════════════════════════════════════════════
+*/
+
+/* Grupo que envuelve label + input + hint de cada campo */
+.field-group { margin-bottom: 1.25rem; }
+
+/* Etiqueta del campo: flex para alinear texto y badge de unidad */
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+/* Badge de unidad (Hz, u.a.) dentro del label */
+.field-unit {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  background: rgba(56,189,248,0.08);
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid rgba(56,189,248,0.15);
+}
+
+/* Contenedor relativo necesario para posicionar el ícono
+   flotante (ƒ o A) dentro del input con position:absolute */
+.input-wrapper { position: relative; }
+
+/* El campo de texto en sí.
+   -moz-appearance:textfield → en Firefox elimina los
+   controles de incremento/decremento del input numérico. */
+.field-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 2.75rem 0.75rem 1rem;  /* padding derecho extra para el ícono */
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text);
+  transition: border-color 0.25s, box-shadow 0.25s;
+  outline: none;  /* elimina el contorno azul del navegador */
+  -moz-appearance: textfield;
+}
+
+/* Oculta las flechas arriba/abajo en Chrome y Safari */
+.field-input::-webkit-outer-spin-button,
+.field-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* Color del placeholder (texto de ejemplo en el input vacío) */
+.field-input::placeholder { color: var(--text-dim); }
+
+/* Estado :focus — cuando el usuario hace clic en el input:
+   borde más brillante + sombra exterior tipo "glow" */
+.field-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56,189,248,0.1), 0 0 16px rgba(56,189,248,0.08);
+}
+
+/* Ícono decorativo dentro del input (ƒ o A).
+   Centrado verticalmente con transform:translateY(-50%).
+   pointer-events:none → los clics lo atraviesan al input. */
+.input-icon {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Texto de ayuda bajo el input */
+.field-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   8. BOTÓN CALCULAR
+   ════════════════════════════════════════════════════════════
+*/
+
+/* Botón principal: ancho completo, degradado azul → índigo.
+   display:flex para centrar el texto y la flecha.
+   box-shadow con color del acento crea un "brillo" bajo el botón. */
+.btn-calc {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.9rem 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+  margin-top: 0.5rem;
+  box-shadow: 0 4px 20px rgba(56,189,248,0.25);
+}
+
+/* Al pasar el cursor: el botón sube 2px, brilla más */
+.btn-calc:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(56,189,248,0.35);
+  filter: brightness(1.1);
+}
+
+/* Al hacer clic: vuelve a su posición y se oscurece levemente */
+.btn-calc:active {
+  transform: translateY(0);
+  filter: brightness(0.95);
+}
+
+/* La flecha → se anima por CSS solo cuando el cursor
+   está sobre el botón padre (.btn-calc:hover) */
+.btn-arrow { font-size: 1.2rem; transition: transform 0.2s; }
+.btn-calc:hover .btn-arrow { transform: translateX(4px); }
+
+
+/* ════════════════════════════════════════════════════════════
+   9. PRESETS DE FRECUENCIAS
+   ════════════════════════════════════════════════════════════
+*/
+
+/* Contenedor de los presets, con separación del botón principal */
+.presets { margin-top: 1.5rem; }
+
+/* Etiqueta pequeña sobre la cuadrícula de botones */
+.presets-label {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.6rem;
+}
+
+/* Cuadrícula de 3 columnas para los 6 botones preset */
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+/* Botón preset individual (chip).
+   Fondo semi-oscuro, borde tenue, transición al hover. */
+.preset-chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  line-height: 1.4;
+}
+
+/* El <small> muestra la frecuencia en formato legible (MHz, GHz…) */
+.preset-chip small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--accent);
+  margin-top: 0.15rem;
+}
+
+/* Al pasar el cursor: borde azul, texto más claro, fondo sutil */
+.preset-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  background: rgba(56,189,248,0.06);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   10. TARJETAS DE RESULTADOS
+   ════════════════════════════════════════════════════════════
+*/
+
+/* Cuadrícula 2×2 para las 4 tarjetas (λ, T, ω, k) */
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Tarjeta individual: flex horizontal (ícono + datos).
+   align-items:flex-start → ícono alineado al tope del texto. */
+.result-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  transition: border-color 0.3s, transform 0.25s;
+}
+
+/* Clase .lit añadida por JS tras calcular:
+   borde brillante, sube 2px, sombra azulada */
+.result-card.lit {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(56,189,248,0.12);
+}
+
+/* Ícono grande (λ, T, ω, k) a la izquierda de la tarjeta.
+   flex-shrink:0 evita que se encoja si el texto es largo. */
+.card-icon {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+  width: 2.2rem;
+  text-align: center;
+  line-height: 1;
+  flex-shrink: 0;
+  padding-top: 0.1rem;
+}
+
+/* Nombre descriptivo de la magnitud (texto pequeño gris) */
+.card-name {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* Valor numérico calculado: fuente monoespaciada, negrita.
+   word-break:break-all evita que valores largos desborden. */
+.card-value {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--text);
+  font-weight: 700;
+  margin: 0.25rem 0;
+  word-break: break-all;
+  transition: color 0.3s;
+}
+
+/* Cuando la tarjeta está activa (.lit), el valor se colorea */
+.result-card.lit .card-value { color: var(--accent); }
+
+/* Fórmula matemática: texto diminuto en cursiva, casi invisible */
+.card-formula {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   11. BANNER DE CLASIFICACIÓN DEL TIPO DE ONDA
+   ════════════════════════════════════════════════════════════
+*/
+
+/* Contenedor del banner (barra de espectro + texto) */
+.type-banner {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  transition: border-color 0.4s;
+}
+
+/* Barra de espectro: 7 segmentos en fila (display:flex).
+   overflow:hidden recorta los bordes de las barras internas. */
+.type-spectrum {
+  display: flex;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 8px;
+  margin-bottom: 1rem;
+  gap: 2px;
+}
+
+/* Segmento individual de la barra de espectro.
+   flex:1 → todos igual de anchos por defecto.
+   opacity:0.3 → semitransparentes (apagados) por defecto.
+   Las transiciones animan el cambio al estado "active". */
+.spectrum-bar {
+  flex: 1;
+  border-radius: 4px;
+  font-size: 0;              /* oculta el texto del span (accesibilidad) */
+  opacity: 0.3;
+  transition: opacity 0.4s, transform 0.3s, flex 0.4s;
+  cursor: default;
+}
+
+/* Estado activo — añadido por JS al segmento correspondiente:
+   opacidad 1 (brillante), escala vertical mayor, ancho mayor */
+.spectrum-bar.active {
+  opacity: 1;
+  transform: scaleY(1.5);  /* se "levanta" verticalmente */
+  flex: 2.5;               /* ocupa más ancho que los demás */
+}
+
+/* Colores únicos para cada región del espectro */
+.spectrum-bar.radio  { background: #6366f1; }
+.spectrum-bar.micro  { background: #8b5cf6; }
+.spectrum-bar.ir     { background: #ef4444; }
+/* La luz visible tiene los 7 colores del arcoíris */
+.spectrum-bar.vis    {
+  background: linear-gradient(90deg,
+    #ef4444,  /* rojo */
+    #f97316,  /* naranja */
+    #eab308,  /* amarillo */
+    #22c55e,  /* verde */
+    #3b82f6,  /* azul */
+    #6366f1,  /* índigo */
+    #a855f7   /* violeta */
+  );
+}
+.spectrum-bar.uv     { background: #a855f7; }
+.spectrum-bar.xray   { background: #06b6d4; }
+.spectrum-bar.gamma  { background: #10b981; }
+
+/* Nombre del tipo de onda detectado (texto grande, negrita) */
+.type-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+/* Descripción de efectos y aplicaciones (texto pequeño gris) */
+.type-effect {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   12. GRÁFICA DE ONDA SENOIDAL
+   ════════════════════════════════════════════════════════════
+*/
+
+/* Texto de la ecuación sobre la gráfica */
+.graph-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+/* Contenedor de tamaño fijo para Chart.js.
+   position:relative permite que el placeholder (position:absolute)
+   se ubique encima del canvas. */
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* El <canvas> donde Chart.js dibuja la onda.
+   !important sobreescribe los estilos inline que Chart.js
+   intenta aplicar para respetar las dimensiones del contenedor.
+   Inicia oculto; el JS lo muestra con .style.display = "block". */
+#waveChart {
+  width: 100% !important;
+  height: 100% !important;
+  display: none;
+}
+
+/* Mensaje de bienvenida centrado dentro del contenedor.
+   position:absolute + inset:0 lo hace ocupar todo el espacio. */
+.chart-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 1rem;
+}
+
+/* El texto "Calcular" resaltado dentro del placeholder */
+.chart-placeholder strong { color: var(--accent); }
+
+
+/* ════════════════════════════════════════════════════════════
+   13. PIE DE PÁGINA
+   ════════════════════════════════════════════════════════════
+*/
+.site-footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 1.5rem 1rem 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   14. ANIMACIONES (@keyframes)
+   ════════════════════════════════════════════════════════════
+*/
+
+/* cardReveal: cada tarjeta aparece suavemente desde abajo.
+   El JS aplica la clase .animate con un pequeño delay
+   entre tarjetas para el efecto escalonado. */
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);  /* empieza 8px más abajo */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);    /* llega a su posición normal */
+  }
+}
+
+/* La animación se dispara cuando JS añade la clase .animate */
+.result-card.animate {
+  animation: cardReveal 0.35s ease forwards;
+  /* forwards → mantiene el estado final (no vuelve al inicio) */
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   15. DISEÑO RESPONSIVE (@media queries)
+   ════════════════════════════════════════════════════════════
+   Los @media queries modifican estilos según el ancho de pantalla.
+   Estrategia "desktop-first": se diseñó para escritorio primero
+   y se adapta hacia abajo para pantallas más pequeñas.
+*/
+
+/* Pantallas medianas: tablets y móviles apaisados (≤ 768px)
+   La cuadrícula de 2 columnas pasa a 1 columna.
+   Los paneles se apilan verticalmente. */
+@media (max-width: 768px) {
+  .main-content {
+    grid-template-columns: 1fr;   /* una sola columna */
+  }
+
+  /* Cada panel ocupa la columna completa y se apila en orden */
+  .input-panel   { grid-column: 1; grid-row: 1; }
+  .results-panel { grid-column: 1; grid-row: 2; }
+  .graph-panel   { grid-column: 1; grid-row: 3; }
+
+  /* Las 4 tarjetas mantienen 2 columnas (caben en tablet) */
+  .cards-grid { grid-template-columns: 1fr 1fr; }
+
+  /* Los presets pasan de 3 columnas a 2 */
+  .presets-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Pantallas pequeñas: móviles en modo retrato (≤ 480px) */
+@media (max-width: 480px) {
+  .main-content { padding: 1rem 1rem 3rem; }
+
+  /* Las tarjetas pasan a 1 columna (una bajo la otra) */
+  .cards-grid { grid-template-columns: 1fr; }
+
+  /* Los presets se mantienen en 2 columnas */
+  .presets-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* El título se reduce aún más en pantallas muy pequeñas */
+  .site-title { font-size: 1.6rem; }
+}
